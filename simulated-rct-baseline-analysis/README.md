@@ -1,4 +1,4 @@
-# 模擬試験で2回の測定を照合する / Matching two visits in a simulated trial
+# 模擬臨床試験で2回の測定を照合する / Matching two visits in a simulated trial
 
 [解析コード / Main script](kadai67.R) · [演習ノート（日本語）](https://fengmc2001.github.io/blog/simulated-clinical-trial-cards/)
 

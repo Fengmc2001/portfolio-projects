@@ -1,16 +1,16 @@
-# Five studies in measurement and data analysis
+# Five undergraduate projects in measurement and data analysis
 
-[日本語](README.md) · English · [Portfolio](https://fengmc2001.github.io/)
+[日本語](README.md) · English · [中文简介](README.md#中文简介) · [Portfolio](https://fengmc2001.github.io/)
 
-These are five projects from my undergraduate work. Two have small experiments you can run without the original recordings or quiz.
+These come from my undergraduate courses. We filmed the metronomes as a group. The analysis and the other four projects are my own work. The ability-estimation and metronome projects each have a small example you can run without the original quiz or our footage.
 
-## [Two correct answers each. The same estimate?](https://fengmc2001.github.io/portfolio-projects/?lang=en)
+## [Same score, different ability estimates](https://fengmc2001.github.io/portfolio-projects/?lang=en)
 
-A gets the first two items right and B gets the last two right. Select **Equal** to make their posterior distributions coincide. What happens when you raise the discrimination of the last two items?
+A gets the first two items right and B gets the last two right. Select **Equal** and their posterior distributions coincide. If you raise the discrimination of the last two items, the two curves separate.
 
 [![Response patterns and posterior distributions](examples/irt-en.png)](https://fengmc2001.github.io/portfolio-projects/?lang=en)
 
-The [original quiz](irt-adaptive-testing-demo/) updates the estimate after each scored response. It presents items in a fixed order. The new experiment runs the [same two-parameter logistic model](irt-adaptive-testing-demo/src/1_functions.js) with fictional response patterns and lets you vary one parameter.
+The [original quiz](irt-adaptive-testing-demo/) updates the estimate after each scored response, but it always asks the items in the same order. The new experiment runs the [same two-parameter logistic model](irt-adaptive-testing-demo/src/1_functions.js) with fictional response patterns and lets you vary one parameter.
 
 ## [Measure tempo from video](metronome-synchronization-analysis/)
 
@@ -22,11 +22,11 @@ For the synthetic trace above, the program measured 90.00 BPM from six peaks in 
 
 ## Three analyses in R
 
-| Question | What I checked |
+| Topic | What I checked |
 | --- | --- |
-| [What happens if we drop censored observations?](kaplan-meier-survival-estimation/) | Compare Kaplan–Meier estimates with an event-only analysis on simulated exponential survival times. |
-| [How often does the regression interval cover the true coefficient?](multiple-linear-regression-analysis/) | A simulation separate from the outlier analysis covered the true slope in 9,513 of 10,000 runs with seed 44. |
-| [Which keys link two visits in the simulated trial?](simulated-rct-baseline-analysis/) | IDs recur across groups. Matching by group and ID preserves the original 43 baseline observations in each arm. |
+| [Survival estimates that drop censored observations](kaplan-meier-survival-estimation/) | I compared Kaplan–Meier estimates with an event-only analysis on simulated exponential survival times. |
+| [Coverage of a regression confidence interval](multiple-linear-regression-analysis/) | In a simulation with seed 44, 9,513 of 10,000 nominal 95% intervals covered the true slope. |
+| [Linking two visits in a simulated trial](simulated-rct-baseline-analysis/) | The same IDs appear in both groups, so I matched by group and ID, which keeps the original 43 baseline observations in each arm. |
 
 ## Run the examples
 

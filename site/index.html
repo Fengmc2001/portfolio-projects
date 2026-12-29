@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>同じ2問正解でも、推定値は同じ？ | Ziyin Wu</title>
+  <title>正答数が同じでも、能力の推定値は同じとは限らない | Ziyin Wu</title>
   <meta name="description" content="Change one parameter of a four-item test and follow both posterior distributions. An interactive introduction to item response theory.">
   <link href="styles.css" rel="stylesheet">
   <script defer src="model.js"></script>
@@ -15,8 +15,7 @@
     <nav><a lang="ja" href="?lang=ja">日本語</a><a lang="en" href="?lang=en">English</a></nav>
   </header>
   <main>
-    <p class="label">ITEM RESPONSE THEORY　/　2PL</p>
-    <h1 id="title">同じ2問正解でも、推定値は同じ？</h1>
+    <div class="title"><h1 id="title">正答数が同じでも、能力の推定値は同じとは限らない</h1><p class="tag">IRT · 2PL</p></div>
     <p id="intro">4問の難易度はすべて同じです。A は前半の2問、B は後半の2問に正解しました。後半の問題の識別力を変えて、推定値がどう動くか試してみてください。</p>
     <div class="panel">
       <section>
@@ -47,13 +46,13 @@
         <svg viewBox="0 0 520 265" role="img" aria-labelledby="chart-title chart-desc">
           <title id="chart-title">Posterior probability</title>
           <desc id="chart-desc"></desc>
-          <g stroke="#dce4e7" stroke-width="1">
+          <g stroke="#e3e3e3" stroke-width="1">
             <path d="M20 50H500 M20 110H500 M20 170H500 M20 230H500" />
-            <path d="M260 16V230" stroke="#94a6aa" />
+            <path d="M260 16V230" stroke="#8c8c8c" />
           </g>
           <path id="curve-a" fill="none" stroke="#00645e" stroke-width="4" stroke-linecap="round"/>
           <path id="curve-b" fill="none" stroke="#b34821" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
-          <g fill="#42555d" font-size="16" text-anchor="middle">
+          <g fill="#595959" font-size="16" text-anchor="middle">
             <text x="20" y="254">−3</text><text x="100" y="254">−2</text><text x="180" y="254">−1</text><text x="260" y="254">0</text>
             <text x="340" y="254">1</text><text x="420" y="254">2</text><text x="500" y="254">3</text>
           </g>

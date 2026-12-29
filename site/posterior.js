@@ -12,9 +12,9 @@ if (english) {
   node("home").href = "https://fengmc2001.github.io/";
   node("others").href += "/blob/main/README.en.md";
   const copy = {
-    title:"Two correct answers each. The same estimate?",
+    title:"Same score, different ability estimates",
     intro:"Four items have the same difficulty. A answered the first two correctly and B the last two. Change the discrimination of the last pair to see how the estimates move.",
-    patterns:"Which items were correct?", person:"Pattern", control:"Discrimination of Q3 and Q4",
+    patterns:"Correct answers", person:"Pattern", control:"Discrimination of Q3 and Q4",
     low:"Lower", same:"Equal", high:"Higher", distribution:"Posterior distribution of ability θ",
     definition:"Discrimination describes how sharply the probability of a correct answer changes with ability. The difficulty b is zero for every item.",
     method:"How the estimates are calculated", code:"Estimator code ↗", others:"All five projects ↗"
@@ -26,7 +26,7 @@ write("detail", english
   ? "I multiply a standard normal prior by each item’s likelihood using the two-parameter logistic model below. The estimates are the modes on a grid from −3 to 3 at intervals of 0.05. Both curves share the same vertical scale within a view. The horizontal axis is θ."
   : "標準正規分布を事前分布とし、下の2パラメータ・ロジスティックモデルで各問題の尤度を求めます。横軸は能力値 θ です。−3から3まで0.05刻みで事後確率が最大になる点を表示しています。2本の曲線は同じ縦軸の尺度で描いています。");
 write("limit", english
-  ? "These are fictional response patterns with assumed item parameters. The example illustrates the model and cannot assess an individual."
+  ? "The response patterns and item parameters are made up, so the example shows how the model works but says nothing about a real person."
   : "問題のパラメータと回答は架空の設定です。モデルの仕組みを示すための例で、実際の学力判定には使えません。");
 
 function render() {
