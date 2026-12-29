@@ -1,176 +1,31 @@
-# Metronome Motion and Synchronization Analysis
+# 映像からテンポを測る / Measuring tempo from video
 
-A Python/OpenCV project for extracting metronome motion from video, estimating BPM from angular time-series data, and visualizing synchronization between two metronomes and a supporting board.
+[日本語の実験記録](https://fengmc2001.github.io/blog/synchronization-analysis/) · [English overview](../README.en.md) · [Source](src/tracking.py)
 
-This project was developed as a video-based physical motion analysis exercise. It combines image processing, color-based object detection, centroid extraction, angle calculation, peak detection, and time-series analysis.
+## 日本語
 
-## Overview
+針先の色マーカーを HSV で抽出し、重心と支点から角度を計算します。正のピーク2つの間が1周期、つまり2拍です。元の映像は不要です。下の例では既知の速度で動くマーカーを作り、同じ画像処理を通します。
 
-The project contains two main analysis scripts:
+## English
 
-- `kadai4.py`: estimates the BPM of a single metronome from video.
-- `kadai6.py`: tracks two metronomes and a supporting board, then visualizes their angular motion for synchronization analysis.
+I locate the marker in HSV space and measure the angle from its centroid to a fixed pivot. The interval between positive peaks covers two beats. The example below generates a moving dot at a known tempo and passes its frames through the same detector.
 
-The implementation uses HSV color thresholding to isolate target regions, image moments to estimate centroids, and geometric angle calculation to convert object positions into angular time-series data.
-
-## Repository Location
-
-```text
-portfolio-projects/
-└── metronome-synchronization-analysis/
-    ├── README.md
-    └── src/
-        ├── kadai4.py
-        ├── kadai6.py
-        ├── extract.py
-        └── extracttest.py
+```sh
+python3 -m pip install -r requirements.txt
+python3 src/kadai4.py --synthetic 90 --plot tempo.png
+python3 -m unittest discover -s tests -v
 ```
 
-## Main Features
+![Synthetic marker angle and positive peaks](../examples/tempo.png)
 
-### Single-metronome BPM estimation
+## 撮影映像を使う / With your own recordings
 
-`kadai4.py` processes a metronome video and estimates the BPM by:
-
-1. reading video frames with OpenCV;
-2. converting each frame from BGR to HSV;
-3. extracting the colored metronome marker using HSV thresholding;
-4. applying a median filter to reduce noise;
-5. computing the centroid with image moments;
-6. calculating the angular displacement from a fixed pivot point;
-7. detecting peaks in the angle signal;
-8. estimating the period and BPM from peak intervals.
-
-### Two-metronome synchronization analysis
-
-`kadai6.py` analyzes two metronomes and a supporting board. It detects:
-
-- metronome 1 marker;
-- metronome 2 marker;
-- board marker.
-
-The script tracks the centroids of these objects, calculates their angles frame by frame, overlays the measured angles on the video, and saves a short annotated output video.
-
-## File Description
-
-### `src/kadai4.py`
-
-Main script for single-metronome analysis. It estimates the BPM from angular motion using `scipy.signal.find_peaks`.
-
-### `src/kadai6.py`
-
-Main script for synchronization analysis. It detects two metronomes and a board, calculates their angular motion, and saves an annotated output video.
-
-### `src/extract.py`
-
-A basic extraction script used for centroid and angle extraction practice.
-
-### `src/extracttest.py`
-
-A small frame-extraction test script used to save sample frames from a video.
-
-## Requirements
-
-Recommended environment:
-
-- Python 3.x
-- OpenCV
-- NumPy
-- Matplotlib
-- SciPy
-
-Install dependencies:
-
-```bash
-pip install opencv-python numpy matplotlib scipy
+```sh
+python3 src/kadai4.py single.mp4 --pivot 1031 741 --plot single.png
+python3 src/kadai6.py pair.mp4 --start-frame 0 --seconds 5 --output pair-angles.mp4
+python3 src/extracttest.py single.mp4 --output frames
 ```
 
-## Input Videos
+支点は画面左上を原点としたピクセル座標です。撮影条件に合わせて [色の範囲](src/tracking.py)や [2台と板の支点](src/kadai6.py)を調整してください。単体では途中の欠測を2フレームまで補間し、長い欠測はエラーとして報告します。2台の例では角度を表示します。同期の判定は観察者に委ねています。
 
-The scripts expect local video files such as:
-
-```text
-4623044_kadai4.MP4
-4623044_kadai6.MP4
-sample.MP4
-```
-
-These video files are not included in this repository. Place the required videos in the same directory as the corresponding script, or modify the video path in the script.
-
-## How to Run
-
-Move into the source directory:
-
-```bash
-cd metronome-synchronization-analysis/src
-```
-
-Run the single-metronome BPM analysis:
-
-```bash
-python3 kadai4.py
-```
-
-Run the synchronization analysis:
-
-```bash
-python3 kadai6.py
-```
-
-### Notes on execution
-
-- Press `Esc` to stop preview windows if they are shown.
-- The HSV thresholds and pivot coordinates are manually tuned for the recorded videos.
-- For stable BPM estimation, the video should contain at least one full oscillation period. Longer videos generally improve peak detection stability.
-- In `kadai6.py`, `START_FRAME` is used to skip noisy initial frames where hands or irrelevant objects may appear.
-
-## Example Result
-
-For the single-metronome analysis, the script prints values similar to:
-
-```text
-fps = 59.94
-average_peak_interval (frame) = 80.00
-T = 1.3347 [s]
-Estimated BPM = 89.91
-```
-
-For synchronization analysis, the script prints or overlays frame-by-frame angle values such as:
-
-```text
-M1 Angle: -5.96
-M2 Angle: -9.32
-Board Angle: 18.38
-```
-
-## Technical Keywords
-
-- OpenCV
-- HSV color segmentation
-- centroid extraction
-- image moments
-- angular motion analysis
-- peak detection
-- BPM estimation
-- synchronization visualization
-- physical motion analysis
-
-## Portfolio Usage
-
-Suggested short description for a portfolio page:
-
-> A Python/OpenCV video analysis project that extracts metronome motion from recorded video, estimates BPM from angular time-series data, and visualizes synchronization between two metronomes and a supporting board.
-
-## Future Improvements
-
-- make HSV thresholds configurable from a JSON file;
-- separate video I/O, detection, and analysis logic;
-- export angle time-series data as CSV;
-- add automatic pivot calibration;
-- improve object tracking robustness;
-- add plots for synchronization phase analysis;
-- refactor into reusable Python modules.
-
-## License
-
-For personal academic portfolio use. A formal license can be added later if this project is made reusable.
+Pivot coordinates are pixels from the top left. Adjust the color thresholds and the two-device calibration for your recording. Single-device tracking interpolates up to two missing frames inside a trace and rejects longer gaps. The two-device script overlays angles for visual inspection. It does not classify synchronization automatically. The original videos are excluded.

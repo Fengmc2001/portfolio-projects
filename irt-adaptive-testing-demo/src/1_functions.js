@@ -14,12 +14,15 @@ const norm = (theta) => {
   return Math.exp(-theta * theta / 2) / Math.sqrt(2 * Math.PI);
 }
 
-const normDist = (min, max, step) => {
-  const dist = [];
-  for (let theta = min; theta <= max; theta += step)
-    dist.push(norm(theta) * step);
-  return dist;
-}
+// Build the grid by index so 0.1 steps still include the right endpoint.
+const grid = (min, max, step) => {
+  if (![min, max, step].every(Number.isFinite) || min > max || step <= 0)
+    throw new RangeError('Use finite bounds and a positive grid step.');
+  const length = Math.floor((max - min) / step + 1e-9) + 1;
+  return Array.from({length}, (_, i) => min + step * i);
+};
+
+const normDist = (min, max, step) => grid(min, max, step).map(theta => norm(theta) * step);
 
 const practice1 = () => {
   const min = -3;
@@ -44,13 +47,8 @@ const responseProbability = (x, theta, a, b) => {
 }
 
 //min~maxの能力値の下で正答/誤答確率,x=1正答
-const icc = (x, a, b, min, max, step) => {
-  const iccDist = [];
-  for (let theta = min; theta <= max; theta += step) {
-    iccDist.push(responseProbability(x, theta, a, b));
-  }
-  return iccDist;
-}
+const icc = (x, a, b, min, max, step) =>
+  grid(min, max, step).map(theta => responseProbability(x, theta, a, b));
 
 const practice2 = () => {
   result.innerHTML = responseProbability(0, 1, 1, 2).toFixed(3) + '<br>';
@@ -67,22 +65,26 @@ const itemBank = [
 ];//aとbのバンク
 
 //x:正誤答のarray
-const bayes = (x, itemBank, min, max, step) => {
-  const dist = normDist(min, max, step);//P(theta)
-  x.forEach((eachX, index) => {
-    const item = itemBank[index]; //itemBankから一つ問題セットを抽出
-    const likehoodDist = icc(eachX, item.a, item.b, min, max, step);
-    dist.forEach((_, theta, arr) =>
-      arr[theta] *= likehoodDist[theta]);
-    //P(theta)*P(X|theta)
+// Evaluate the normal prior and the 2PL likelihood on a log scale.
+const bayes = (x, items, min, max, step) => {
+  if (x.length !== items.length || x.some(answer => answer !== 0 && answer !== 1))
+    throw new Error('Supply one binary response per scored item.');
+  if (items.some(({a, b}) => !Number.isFinite(a) || !Number.isFinite(b) || a < 0))
+    throw new Error('Invalid item parameters.');
+  const logs = grid(min, max, step).map(theta => {
+    let total = -theta * theta / 2;
+    for (let i = 0; i < items.length; i++) {
+      const {a, b} = items[i];
+      const z = (x[i] ? 1 : -1) * 1.7 * a * (theta - b);
+      total += Math.min(z, 0) - Math.log1p(Math.exp(-Math.abs(z)));
+    }
+    return total;
   });
-
-  //周辺尤度計算
-  const marginalLikehood = dist.reduce((a, b) => a + b);//P(x)
-  dist.forEach((_, theta, arr) =>
-    arr[theta] /= marginalLikehood);//P(theta)*P(X|theta)
-  return dist;
-}
+  const peak = Math.max(...logs);
+  const weights = logs.map(value => Math.exp(value - peak));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  return weights.map(value => value / sum);
+};
 
 const argmax = arr => arr.indexOf(arr.reduce((a, b) => Math.max(a, b)));
 
@@ -92,7 +94,7 @@ const estimation = (x, itemBank, min, max, step) => {
 }
 
 const practice3 = () => {
-  bayesDist = bayes([1], [{ a: 1, b: 0 }], -2, 2, 1);
+  const bayesDist = bayes([1], [{ a: 1, b: 0 }], -2, 2, 1);
   bayesDist.forEach((value) => result.innerHTML += value.toFixed(3) + ',');
 
   result.innerHTML += "<br>";
@@ -109,7 +111,7 @@ const information = (theta, itemBank) => {
   return info;
 }
 
-const standardError = (theta, intemBank) => {
+const standardError = (theta, itemBank) => {
   return 1.0 / Math.sqrt(information(theta, itemBank));
 }
 

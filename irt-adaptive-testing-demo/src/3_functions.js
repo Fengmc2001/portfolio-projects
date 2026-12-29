@@ -1,8 +1,9 @@
-const getItem = async (i) => {
-  const response = await fetch('2_itemBank.json?v=' + Date.now());
-  const data = await response.json();
-  return data[i];
-}
+let startTime = 0;
+const items = fetch('2_itemBank.json').then(response => {
+  if (!response.ok) throw new Error('Question data could not be loaded.');
+  return response.json();
+});
+const getItem = async i => (await items)[i];
 
 const goBack = async () => {
   if (exam.history.length === 0) return;
@@ -14,7 +15,7 @@ const goBack = async () => {
   exam.bank = prev.bank;
   exam.ans = prev.ans;
   exam.time = prev.time;
-  //startTime = prev.startTime;
+  startTime = Date.now();
   confidence.splice(0, confidence.length, ...prev.confidence);
 
   const item = await getItem(exam.n);
@@ -72,15 +73,10 @@ const continueTesting = async () => {
 
   const choice = parseInt(document.getElementById('exam-box').choices.value);
 
-  item = await getItem(exam.n);
-
   // タイム
   if (item.type !== 'confidence') {
     exam.time.push((Date.now() - startTime));
     startTime = Date.now();
-    console.log(exam.time);
-
-
 
     if (choice == 4) {
       //未解答の場合
@@ -95,9 +91,6 @@ const continueTesting = async () => {
       exam.n++;
       exam.theta = estimation(exam.x.filter(v => v >= 0), exam.bank, -3, 3, 0.1);//未回答を飛び
     }
-    console.log(exam.x);
-    console.log(exam.ans);
-    console.log(exam.theta);
     //exam.n++;
     //exam.theta = exam.x.reduce((a, b) => a + b) / exam.n;
   }
@@ -145,7 +138,7 @@ const startSurvey = async (item) => {
 
       const label = document.createElement('label');
       label.setAttribute('for', 'choice' + index);
-      label.innerHTML = eachChoice;
+      label.textContent = eachChoice;
       label.style.cursor = 'pointer';
       label.classList.add("form-check-label");
 
@@ -166,22 +159,21 @@ const finishTesting = async () => {
   const unansweredCount = exam.x.filter(v => v === -1).length;
 
 
-  const correctRate = (answered.length > 0) ? (correctCount / answered.length) : 0;
-  const errorRate = (answered.length > 0) ? (wrongCount / answered.length) : 0;//回答した項目だけ
-
-  let result = `
-  <div class="card m-4 p-4 shadow-sm">
-    <h2 class="card-title text-center">試験終了</h2>
-    <div class="card-body">
-      <p class="fs-5">あなたの能力値は${exam.theta.toFixed(3)} です。</p>
-      <p class="fs-5">${answered.length}問中で<br>あなたの正答率: ${correctRate.toFixed(3)}</p>
-      <p class="fs-5">あなたの誤謬率:${errorRate.toFixed(3)} </p>
-      <p class="fs-5">あなたが未回答の問題数: ${unansweredCount}</p>
-      <p class="fs-5">あなたの自信度は 「${confidence.join('、')}」</p>
+  const summary = answered.length
+    ? `<p>推定した能力値 θ は ${exam.theta.toFixed(2)} です。</p>
+       <p>回答した ${answered.length} 問のうち、正解は ${correctCount} 問、不正解は ${wrongCount} 問です。
+          正答率は ${(100 * correctCount / answered.length).toFixed(1)}% でした。</p>`
+    : '<p>すべて未回答のため、能力値と正答率は計算していません。</p>';
+  const result = `
+    <div class="card m-4 p-4 shadow-sm">
+      <h2 class="card-title text-center">テスト結果</h2>
+      <div class="card-body">
+        ${summary}
+        <p>未回答は ${unansweredCount} 問です。</p>
+        <p>自信度の回答は「${confidence.join('、')}」でした。</p>
+      </div>
     </div>
-  </div>
-`;
-
+  `;
 
   document.getElementById('exam-box').innerHTML = result;
 
@@ -191,13 +183,15 @@ const finishTesting = async () => {
   const headers = ["問", "あなたの解答", "正誤", "回答時間"];
   headers.forEach(header => {
     const th = document.createElement("th");
+    th.scope = "col";
     th.textContent = header;
     tr.appendChild(th);
   });
 
 
+  const body = table.createTBody();
   for (let i = 0; i < exam.x.length; i++) {
-    const row = table.insertRow();
+    const row = body.insertRow();
     let ansResult;
     if (exam.x[i] === 1) {
       ansResult = "○";
@@ -218,7 +212,7 @@ const finishTesting = async () => {
     });
 
     //edit2-1
-    row.classList.add(exam.x[i] == 1 ? "correct" : "wrong");
+    row.classList.add(exam.x[i] === -1 ? "skipped" : exam.x[i] === 1 ? "correct" : "wrong");
 
   }
 
@@ -229,6 +223,7 @@ const finishTesting = async () => {
 const createExam = (item) => {
   const questionArea = document.getElementById('question-area');
   //問題追加
+  startTime = Date.now();
   questionArea.innerHTML = "<h3>第" + (exam.n + 1) + "問<br>" + item.question + "</h3>";
 
   const choices = item.choices;
@@ -248,7 +243,7 @@ const createExam = (item) => {
 
     const label = document.createElement('label');
     label.setAttribute('for', 'choice' + index);
-    label.innerHTML = eachChoice;
+    label.textContent = eachChoice;
     label.style.cursor = 'pointer';
     label.classList.add("form-check-label");
 
@@ -264,4 +259,7 @@ const createExam = (item) => {
 
 
 
-startTesting();
+startTesting().catch(() => {
+  document.getElementById('question-area').textContent =
+    '問題を読み込めませんでした。ローカルサーバーから開いてください。';
+});

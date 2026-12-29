@@ -1,127 +1,37 @@
-# IRT Adaptive e-Testing Demo
+# 解答パターンから能力値を推定する / Estimating ability from response patterns
 
-A browser-based e-Testing prototype based on Item Response Theory (IRT).
+[分布を比べる](https://fengmc2001.github.io/portfolio-projects/) · [Try the comparison in English](https://fengmc2001.github.io/portfolio-projects/?lang=en) · [実装ノート](PROJECT_NOTE_JA.md)
 
-This project demonstrates how basic IRT concepts can be connected to an interactive testing interface implemented with HTML and JavaScript. It includes item parameters, response probability calculation, Bayesian ability estimation, skipped-answer handling, answer-time recording, a confidence survey item, and an undo/back function.
+## 日本語
 
-## Repository Location
+5問の英語テストを作りました。正解数が同じでも、どの問題に正解したかで推定値が変わります。上のデモでは、問題の難しさをそろえ、後半2問の識別力だけを変えられます。
 
-This project is part of the `portfolio-projects` repository and is intended to be referenced from my personal academic portfolio website.
+テスト本体は出題順が固定です。回答するたびに、能力値 θ を −3 から 3 まで 0.1 刻みで調べ、事後確率が最大になる値を求めます。「わからない」を選んだ問題は推定から外します。前の問題に戻ると、その解答の直前まで履歴も戻ります。最後の自信度アンケートは採点しません。
 
-```text
-portfolio-projects/
-└── irt-adaptive-testing-demo/
-    ├── README.md
-    └── src/
-        ├── index.html
-        ├── 1_functions.js
-        ├── 2_itemBank.json
-        └── 3_functions.js
-```
+## English
 
-## Project Overview
+I built a five-question English quiz to see how much the response pattern matters when two people get the same score. In the linked experiment, the difficulty stays fixed. Change the discrimination of the last two items and watch the peaks move.
 
-The goal of this project is to build a small interactive testing system that uses Item Response Theory rather than a simple raw-score-based evaluation.
+The quiz serves questions in a fixed order. After each scored response, it finds the posterior mode on a grid from −3 to 3 in steps of 0.1. Skipping an item leaves the estimate unchanged. Going back restores the earlier responses and estimate. The confidence survey at the end has no effect on the score.
 
-The prototype implements:
-
-- a two-parameter logistic model for response probability
-- Bayesian ability estimation over candidate ability values
-- item parameters for discrimination and difficulty
-- skipped-answer handling
-- answer-time recording
-- a confidence survey item
-- an undo/back function using state history
-- a final result table showing answers, correctness, and response time
-
-## Main Files
-
-### `src/index.html`
-
-The browser interface for the test. It loads Bootstrap and connects the JavaScript files.
-
-### `src/1_functions.js`
-
-Core IRT and simulation logic, including:
-
-- normal density and prior distribution
-- correct response probability
-- response likelihood
-- Bayesian posterior calculation
-- ability estimation
-- item information and standard error
-- simulation functions
-
-### `src/2_itemBank.json`
-
-A small item bank containing English questions, choices, correct answers, and IRT item parameters:
-
-- `a`: discrimination parameter
-- `b`: difficulty parameter
-
-It also contains a confidence survey item.
-
-### `src/3_functions.js`
-
-Main interactive testing logic, including:
-
-- item loading
-- answer handling
-- ability update
-- skipped-answer processing
-- response-time recording
-- confidence survey handling
-- final result rendering
-- undo/back behavior using `exam.history`
-
-## How to Run Locally
-
-Because the item bank is loaded with `fetch()`, run the project with a local static server instead of opening the HTML file directly.
-
-```bash
-cd irt-adaptive-testing-demo/src
-python3 -m http.server 8000
-```
-
-Then open:
-
-```text
-http://localhost:8000
-```
-
-## Theoretical Background
-
-The project uses the two-parameter logistic model:
+## モデル / Model
 
 ```math
-P_i(\theta) = \frac{1}{1 + \exp(-D a_i(\theta - b_i))}
+P_i(\theta) = \frac{1}{1+\exp(-1.7\,a_i(\theta-b_i))}
 ```
 
-where:
+[推定コード / Model](src/1_functions.js) · [画面と履歴 / Quiz state](src/3_functions.js) · [問題とパラメータ / Items](src/2_itemBank.json)
 
-- `theta` is the examinee's latent ability
-- `a_i` is the item discrimination parameter
-- `b_i` is the item difficulty parameter
-- `D` is a scaling constant, usually around `1.7`
+`a` は識別力、`b` は困難度です。標準正規分布を事前分布に使い、尤度を対数で計算しています。
 
-The system estimates ability from the response pattern by calculating a posterior distribution over possible ability values.
+`a` controls discrimination and `b` sets difficulty. I use a standard normal prior and compute the likelihood on a log scale. The item parameters are for demonstration.
 
-## Portfolio Usage
+## テストを動かす / Run the quiz
 
-Suggested project description for a portfolio page:
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory src
+```
 
-> A browser-based e-Testing prototype implementing basic Item Response Theory concepts, including 2PL response probability, Bayesian ability estimation, skipped-answer handling, answer-time recording, and undo-based state restoration.
+[ブラウザで開く / Open locally](http://127.0.0.1:8000/) · [数値テスト / Numerical checks](../tools/check_irt.cjs)
 
-## Future Improvements
-
-- adaptive item selection based on item information
-- visualization of ability trajectory
-- larger calibrated item bank
-- TypeScript refactoring
-- separation of model logic and UI logic
-- improved result dashboard
-- deployment as an interactive demo
-
-## License
-
-For personal academic portfolio use. A formal license can be added later if this project is made reusable.
+各演習は個人の学習記録として掲載しています。 / This exercise is part of my academic portfolio.

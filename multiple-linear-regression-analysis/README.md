@@ -1,10 +1,19 @@
-# Multiple Linear Regression & Outlier Diagnostics
+# 1点の影響と区間推定 / One influential observation and a coverage experiment
 
-This directory contains the R code used for evaluating the impact of outliers on a multiple linear regression model, as well as a Monte Carlo simulation demonstrating the frequency properties of a 95% confidence interval.
+[解析コード / R script](multiple_regression_outliers.R) · [演習ノート（日本語）](https://fengmc2001.github.io/blog/multiple-linear-regression-analysis/)
 
-## Contents
-- **R Script**: `multiple_regression_outliers.R` utilizes the `BGSgirls` dataset from the `alr4` package. It includes generating diagnostic plots to identify outliers (leverage points), refitting the model without the outlier, and running a 10,000-iteration simulation to verify confidence interval coverage.
+## 日本語
 
-## Associated Blog Post
-A detailed academic write-up explaining the statistical theory and results is available here:
-[重回帰分析における外れ値の処理と信頼区間のシミュレーション検証](https://fengmc2001.github.io/blog/multiple-linear-regression-analysis)
+`alr4` の `BGSgirls` データで、9歳時の体重と18歳時の身長から18歳時の体重を説明する回帰式を当てはめました。診断図で目についた134番を含む場合と外した場合を比べ、1点で当てはまりがどれだけ変わるかを調べます。除外の妥当性はこの比較だけでは判断できません。
+
+後半は別のシミュレーションです。第1説明変数の係数を2とし、毎回100件のデータを生成しました。乱数シード44で、95%信頼区間が2を含んだのは10,000回中9,513回でした。
+
+## English
+
+I fitted a model for weight at age 18 using weight at nine and height at 18 in the `BGSgirls` data from `alr4`. I refitted it without observation 134 to check how much one point affected the fit. That comparison alone cannot establish whether the observation should be excluded.
+
+A separate simulation generated 100 observations per run with a true slope of 2 for the first predictor. With seed 44, the nominal 95% interval covered 2 in 9,513 of 10,000 runs.
+
+```sh
+Rscript --vanilla multiple_regression_outliers.R
+```

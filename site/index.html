@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>同じ2問正解でも、推定値は同じ？ | Ziyin Wu</title>
+  <meta name="description" content="Change one parameter of a four-item test and follow both posterior distributions. An interactive introduction to item response theory.">
+  <link href="styles.css" rel="stylesheet">
+  <script defer src="model.js"></script>
+  <script defer src="posterior.js"></script>
+</head>
+<body>
+  <header>
+    <a id="home" href="https://fengmc2001.github.io/ja/">Ziyin Wu　/　Projects</a>
+    <nav><a lang="ja" href="?lang=ja">日本語</a><a lang="en" href="?lang=en">English</a></nav>
+  </header>
+  <main>
+    <p class="label">ITEM RESPONSE THEORY　/　2PL</p>
+    <h1 id="title">同じ2問正解でも、推定値は同じ？</h1>
+    <p id="intro">4問の難易度はすべて同じです。A は前半の2問、B は後半の2問に正解しました。後半の問題の識別力を変えて、推定値がどう動くか試してみてください。</p>
+    <div class="panel">
+      <section>
+        <h2 id="patterns">正解した問題</h2>
+        <table>
+          <thead><tr><th scope="col" id="person">回答</th><th scope="col">Q1</th><th scope="col">Q2</th><th scope="col">Q3</th><th scope="col">Q4</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" class="a">A</th><td>✓</td><td>✓</td><td>×</td><td>×</td></tr>
+            <tr><th scope="row" class="b">B</th><td>×</td><td>×</td><td>✓</td><td>✓</td></tr>
+            <tr><th scope="row"><i>a</i></th><td>1.0</td><td>1.0</td><td id="a3">2.0</td><td id="a4">2.0</td></tr>
+          </tbody>
+        </table>
+        <div class="setting"><label for="slope" id="control">Q3・Q4 の識別力 a</label><output for="slope" id="value">2.0</output></div>
+        <input type="range" id="slope" min="0.2" max="3" step="0.1" value="2">
+        <div class="actions">
+          <button data-slope="0.5" id="low">低くする</button>
+          <button data-slope="1" id="same">同じにする</button>
+          <button data-slope="2" id="high">高くする</button>
+        </div>
+        <p id="definition">識別力は、能力値の違いで正答確率がどれだけ変わるかを表します。ここでは問題の難易度 b をすべて0に固定しています。</p>
+      </section>
+      <section class="diagram">
+        <h2 id="distribution">能力値 θ の事後分布</h2>
+        <div id="estimates" aria-live="polite">
+          <strong class="a">A　<span id="score-a"></span></strong>
+          <strong class="b">B　<span id="score-b"></span></strong>
+        </div>
+        <svg viewBox="0 0 520 265" role="img" aria-labelledby="chart-title chart-desc">
+          <title id="chart-title">Posterior probability</title>
+          <desc id="chart-desc"></desc>
+          <g stroke="#dce4e7" stroke-width="1">
+            <path d="M20 50H500 M20 110H500 M20 170H500 M20 230H500" />
+            <path d="M260 16V230" stroke="#94a6aa" />
+          </g>
+          <path id="curve-a" fill="none" stroke="#00645e" stroke-width="4" stroke-linecap="round"/>
+          <path id="curve-b" fill="none" stroke="#b34821" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
+          <g fill="#42555d" font-size="16" text-anchor="middle">
+            <text x="20" y="254">−3</text><text x="100" y="254">−2</text><text x="180" y="254">−1</text><text x="260" y="254">0</text>
+            <text x="340" y="254">1</text><text x="420" y="254">2</text><text x="500" y="254">3</text>
+          </g>
+        </svg>
+        <p id="result"></p>
+      </section>
+    </div>
+    <details>
+      <summary id="method">計算方法と読み方</summary>
+      <p id="detail"></p><code>P(X = 1 | θ) = 1 / (1 + exp(−1.7 a (θ − b)))</code>
+      <p id="limit"></p>
+    </details>
+    <footer>
+      <a id="code" href="https://github.com/Fengmc2001/portfolio-projects/blob/main/irt-adaptive-testing-demo/src/1_functions.js">計算コード ↗</a>
+      <a id="others" href="https://github.com/Fengmc2001/portfolio-projects">5つの演習を見る ↗</a>
+    </footer>
+  </main>
+</body>
+</html>

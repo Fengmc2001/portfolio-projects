@@ -13,3 +13,13 @@ node_modules/
 
 # Build output
 dist/
+
+# Local recordings and analysis output
+*.mp4
+*.MP4
+*.avi
+**/__pycache__/
+.Rhistory
+.RData
+Rplots.pdf
+frames/

@@ -1,3 +1,16 @@
+# Read the example next to this script under both Rscript and source().
+input_dir <- local({
+  paths <- Filter(Negate(is.null), lapply(sys.frames(), function(x) x$ofile))
+  command <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  if (length(paths)) {
+    dirname(normalizePath(tail(paths, 1)[[1]]))
+  } else if (length(command) && command[1] != "--file=-") {
+    dirname(normalizePath(sub("^--file=", "", command[1])))
+  } else {
+    getwd()
+  }
+})
+
 #-------------------------------------------
 # Kaplan–Meier 法による生存関数の計算
 #-------------------------------------------
@@ -10,7 +23,7 @@ km <- survfit(Surv(survtime, event) ~ 1)
 summary(km)
 
 par(lwd = 2, cex.lab = 1.4, cex.axis = 1.2)
-plot(km, xlab = "Month", ylab = "S(t)", mark.t = TRUE, 
+plot(km, xlab = "Month", ylab = "S(t)", mark.t = TRUE,
      conf.int = FALSE, lwd = 2, cex = 2)
 
 
@@ -40,7 +53,7 @@ lines(fit_naive, col = "red", lwd = 2, conf.int = FALSE)
 curve(true_S, from = 0, to = 80, col = "magenta", lwd = 2, add = TRUE)
 
 #practice1
-set.seed(2025) 
+set.seed(2025)
 censor_time1 <- pmin(runif(n, min = 0, max = max(true_time)), 30)
 obs_time1 <- pmin(true_time, censor_time1)
 status1 <- as.numeric(true_time <= censor_time1) # 1=イベント, 0=打ち切り
@@ -60,18 +73,15 @@ legend("topright",
 
 
 #2
-getwd()
-list.files()
-save.dir <- "/Users/fengmc/Library/CloudStorage/OneDrive-東京理科大学/大学/課題/3/Experiment_Souzu/4"
-example.data <- read.csv(file.path(save.dir, "example_data.csv"), 
+example.data <- read.csv(file.path(input_dir, "example_data.csv"),
                          check.names = FALSE)
-example.data$group <- factor(example.data$group, 
+example.data$group <- factor(example.data$group,
                              labels = c("Control","Treatment"))
 fit.km <- survfit(Surv(time, status) ~ group, data = example.data)
 par(lwd = 2, cex.lab = 1.3, cex.axis = 1.1, mar = c(4.5, 4.5, 2, 1))
 plot(fit.km, col = c("gray40","darkorange"), lwd = 3, xlab = "Time", ylab
      = "S(t)", mark.time = TRUE, cex = 1.2)
-legend("topright", c("Control","Treatment"), col = c("gray40","darkorange"), 
+legend("topright", c("Control","Treatment"), col = c("gray40","darkorange"),
        lty = 1, lwd = 3, bty = "n")
 survdiff(Surv(time, status) ~ group, data = example.data)
 
@@ -82,13 +92,13 @@ survdiff(Surv(time, status) ~ group, data = example.data)
 (library(survival))
 str(veteran)
 example.data1 <- veteran[, c("time", "status", "trt")]
-example.data1$group <- factor(example.data1$trt, 
+example.data1$group <- factor(example.data1$trt,
                              labels = c("Control","Treatment"))
 
 fit.km <- survfit(Surv(time, status) ~ group, data = example.data1)
 par(lwd = 2, cex.lab = 1.3, cex.axis = 1.1, mar = c(4.5, 4.5, 2, 1))
 plot(fit.km, col = c("gray40","darkorange"), lwd = 3, xlab = "Time", ylab
      = "S(t)", mark.time = TRUE, cex = 1.2)
-legend("topright", c("Control","Treatment"), col = c("gray40","darkorange"), 
+legend("topright", c("Control","Treatment"), col = c("gray40","darkorange"),
        lty = 1, lwd = 3, bty = "n")
 survdiff(Surv(time, status) ~ group, data = example.data1)

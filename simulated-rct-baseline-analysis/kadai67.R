@@ -1,12 +1,26 @@
+# Read the example next to this script under both Rscript and source().
+input_dir <- local({
+  paths <- Filter(Negate(is.null), lapply(sys.frames(), function(x) x$ofile))
+  command <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  if (length(paths)) {
+    dirname(normalizePath(tail(paths, 1)[[1]]))
+  } else if (length(command) && command[1] != "--file=-") {
+    dirname(normalizePath(sub("^--file=", "", command[1])))
+  } else {
+    getwd()
+  }
+})
+
 # ===============================
 #   Data Loading and Preparation
 # ===============================
 
-getwd()
 
-base0 <- read.csv("/Users/fengmc/Library/CloudStorage/OneDrive-東京理科大学/大学/課題/3/Experiment_Souzu/6/base0.csv")
-after0 <- read.csv("/Users/fengmc/Library/CloudStorage/OneDrive-東京理科大学/大学/課題/3/Experiment_Souzu/6/after0.csv")
+base0 <- read.csv(file.path(input_dir, "base0.csv"))
+after0 <- read.csv(file.path(input_dir, "after0.csv"))
 
+# Reject duplicate or missing pairs before comparing measurements.
+stopifnot(!anyDuplicated(base0$id), !anyDuplicated(after0$id), setequal(base0$id, after0$id))
 # Merge the two datasets by ID
 yobi <- merge(base0, after0, by = "id")
 
@@ -69,7 +83,7 @@ barplot(table(yobi$sex),
 # ---- (3) Sex distribution ----
 sex_summary <- yobi %>%
   group_by(group, sex) %>%
-  summarise(count = n()) %>%
+  summarise(count = n(), .groups = "drop_last") %>%
   mutate(percentage = count / sum(count) * 100)
 
 sex_summary
@@ -121,7 +135,7 @@ ggplot(yobi_plot, aes(x = group, y = sbp_a,
     plot.title = element_text(size = 18, face = "bold", hjust = 0.5),
     axis.title = element_text(size = 14),
     axis.text = element_text(size = 12),
-    panel.grid.major.y = element_line(color = "grey80", size = 0.4)
+    panel.grid.major.y = element_line(color = "grey80", linewidth = 0.4)
   )
 
 
@@ -182,8 +196,8 @@ t_test_diff
 ###############################################################
 
 # --- データの読み込み --- #
-base1 <- read.csv("/Users/fengmc/Library/CloudStorage/OneDrive-東京理科大学/大学/課題/3/Experiment_Souzu/6/base1.csv")     # 投与前データ（Before）
-after1 <- read.csv("/Users/fengmc/Library/CloudStorage/OneDrive-東京理科大学/大学/課題/3/Experiment_Souzu/6/after1.csv")   # 投与後データ（After）
+base1 <- read.csv(file.path(input_dir, "base1.csv"))     # 投与前データ（Before）
+after1 <- read.csv(file.path(input_dir, "after1.csv"))   # 投与後データ（After）
 
 # --- ライブラリの読み込み --- #
 library(dplyr)
@@ -193,7 +207,14 @@ base1s <- arrange(base1, group, id)
 after1s <- arrange(after1, group, id)
 
 # --- データのマージ（対応付け）--- #
-main <- left_join(base1s, after1s, by = c("group", "id"))
+key <- c("group", "id")
+stopifnot(!anyDuplicated(base1s[key]), !anyDuplicated(after1s[key]),
+          nrow(anti_join(base1s, after1s, by = key)) == 0)
+# Follow-up includes additional simulated cards outside the baseline cohort.
+post_only <- nrow(anti_join(after1s, base1s, by = key))
+cat("Baseline rows:", nrow(base1s), " Follow-up rows:", nrow(after1s),
+    " Follow-up only:", post_only, "\n")
+main <- left_join(base1s, after1s, by = key)
 
 # --- 収縮期血圧の変化量（差分）を計算 --- #
 main$diff <- main$sbp_a - main$sbp_b
@@ -214,19 +235,19 @@ summary_stats <- main %>%
     age_median = median(age, na.rm = TRUE),
     age_min = min(age, na.rm = TRUE),
     age_max = max(age, na.rm = TRUE),
-    
+
     sbp_b_mean = mean(sbp_b, na.rm = TRUE),
     sbp_b_sd = sd(sbp_b, na.rm = TRUE),
     sbp_b_median = median(sbp_b, na.rm = TRUE),
     sbp_b_min = min(sbp_b, na.rm = TRUE),
     sbp_b_max = max(sbp_b, na.rm = TRUE),
-    
+
     sbp_a_mean = mean(sbp_a, na.rm = TRUE),
     sbp_a_sd = sd(sbp_a, na.rm = TRUE),
     sbp_a_median = median(sbp_a, na.rm = TRUE),
     sbp_a_min = min(sbp_a, na.rm = TRUE),
     sbp_a_max = max(sbp_a, na.rm = TRUE),
-    
+
     diff_mean = mean(diff, na.rm = TRUE),
     diff_sd = sd(diff, na.rm = TRUE),
     diff_median = median(diff, na.rm = TRUE),
@@ -240,7 +261,7 @@ print(summary_stats)
 # --- (2) 2値変数（sex）の度数と割合 --- #
 sex_summary <- main %>%
   group_by(group, sex) %>%
-  summarise(count = n()) %>%
+  summarise(count = n(), .groups = "drop_last") %>%
   mutate(percentage = round(count / sum(count) * 100, 1))
 
 print(sex_summary)
@@ -257,4 +278,3 @@ print(sex_summary)
 # --- (1) 2群間の母平均の差を t検定で確認 --- #
 t_test_diff <- t.test(diff ~ group, data = main, var.equal = FALSE)
 print(t_test_diff)
-
