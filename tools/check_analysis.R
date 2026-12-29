@@ -24,10 +24,15 @@ stopifnot(all.equal(as.numeric(summary(survival_run$km, times = c(4, 5, 7))$surv
 pilot <- run_exercise("simulated-rct-baseline-analysis/cards[7].R")
 stopifnot(nrow(pilot$yobi) == 10L)
 trial <- run_exercise("simulated-rct-baseline-analysis/kadai67.R")
-stopifnot(nrow(trial$main) == 86L, trial$post_only == 114L,
+stopifnot(all.equal(unname(trial$pilot_test$estimate), c(0, 1)),
+          trial$planned_per_group == 43L,
+          all.equal(unname(trial$t_test_diff$estimate), c(-337, 75) / 43),
+          all.equal(as.numeric(trial$sex_summary$count), c(23, 20, 19, 24)),
+          nrow(trial$main) == 86L, trial$post_only == 114L,
           all(table(trial$main$group) == 43L), !anyNA(trial$main$diff))
 regression <- run_exercise("multiple-linear-regression-analysis/multiple_regression_outliers.R")
 stopifnot(regression$count_in + regression$count_out == 10000,
+          regression$count_in == 9513,
           nobs(regression$mreg2) - nobs(regression$mreg2_new) == 1)
 cat(sprintf("Paired rows %d, follow-up only %d. Regression coverage %d/%d.\n",
             nrow(trial$main), trial$post_only, regression$count_in, regression$M))

@@ -20,7 +20,8 @@ base0 <- read.csv(file.path(input_dir, "base0.csv"))
 after0 <- read.csv(file.path(input_dir, "after0.csv"))
 
 # Reject duplicate or missing pairs before comparing measurements.
-stopifnot(!anyDuplicated(base0$id), !anyDuplicated(after0$id), setequal(base0$id, after0$id))
+stopifnot(!anyNA(base0$id), !anyNA(after0$id),
+          !anyDuplicated(base0$id), !anyDuplicated(after0$id), setequal(base0$id, after0$id))
 # Merge the two datasets by ID
 yobi <- merge(base0, after0, by = "id")
 
@@ -191,9 +192,13 @@ t_test_diff <- t.test(diff ~ group, data = yobi, var.equal = FALSE)
 t_test_diff
 
 
-###############################################################
-#   収縮期血圧（SBP）の変化量を主要変数とした検定・検出力分析
-###############################################################
+# Keep the pilot and the design scenario separate. The pilot does not
+# supply the target difference or the assumed standard deviation.
+pilot_test <- t_test_diff
+design <- power.t.test(delta = 8, sd = 13, sig.level = 0.05, power = 0.80,
+                       type = "two.sample", alternative = "two.sided")
+planned_per_group <- ceiling(design$n)
+cat("Planned per arm:", planned_per_group, "under the assumed difference of 8 and SD of 13.\n")
 
 # --- データの読み込み --- #
 base1 <- read.csv(file.path(input_dir, "base1.csv"))     # 投与前データ（Before）
@@ -208,7 +213,8 @@ after1s <- arrange(after1, group, id)
 
 # --- データのマージ（対応付け）--- #
 key <- c("group", "id")
-stopifnot(!anyDuplicated(base1s[key]), !anyDuplicated(after1s[key]),
+stopifnot(!anyNA(base1s[key]), !anyNA(after1s[key]),
+          !anyDuplicated(base1s[key]), !anyDuplicated(after1s[key]),
           nrow(anti_join(base1s, after1s, by = key)) == 0)
 # Follow-up includes additional simulated cards outside the baseline cohort.
 post_only <- nrow(anti_join(after1s, base1s, by = key))
